@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habitat Québec – Gestion immobilière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: back-office d'agence immobilière, net et rassurant, comme un vrai logiciel livré.
+   IDEA: la fiche descriptive d'inscription (MLS) : chaque maison est une fiche avec vignette, prix, statut.
+   PICTURE: écran de connexion = quartier québécois illustré ; dans l'app, l'outil lui-même (fiches, tableaux).
+   COLOUR and TYPE: bleu lac #0f3b57 dominant, pierre claire en support, corail #e8553d en accent ; Outfit + Inter.
+   LAYOUT: barre supérieure pleine largeur, contenu 1240px, filtres en ligne qui passent en colonne sous 600px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f4f1,#0d1720);--card:light-dark(#ffffff,#15232f);--ink:light-dark(#13212c,#e8eef2);
+--mute:light-dark(#5b6b77,#9db0bd);--line:light-dark(#e2e0db,#243645);--lake:#0f3b57;--lake2:light-dark(#0f3b57,#7fc1e6);
+--coral:#e8553d;--coralInk:light-dark(#b8361f,#ff8a73);--soft:light-dark(#eef3f6,#1b2d3b);
+--ok:light-dark(#1f7a4d,#6fd3a0);--warn:light-dark(#9a6400,#f2c063);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:26px}h3{font-size:18px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--lake2)}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+input,select{min-height:44px;width:100%;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+label.f small{font-weight:400;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;min-height:1.3em}
+.hidden{display:none!important}
+.demo{font-size:13px;color:var(--mute)}
+/* connexion */
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.scene{background:var(--lake);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+.scene p{color:#cfe3ef;max-width:46ch;margin:12px 0 0}
+.scene svg{width:100%;height:auto;max-height:52vh}
+.loginbox{display:grid;place-items:center;padding:clamp(24px,5vw,64px)}
+.loginbox form{width:min(420px,100%);display:grid;gap:16px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:12px}
+.roles button{min-height:40px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-weight:600;color:var(--mute)}
+.roles button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.acc{display:flex;flex-wrap:wrap;gap:8px}
+.acc button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--mute)}
+.acc button:hover{color:var(--ink);border-color:var(--lake2)}
+/* app */
+header.top{background:var(--lake);color:#fff;position:sticky;top:0;z-index:5}
+.topin{max-width:1240px;margin:auto;padding:10px max(3vw,16px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Outfit,Inter,system-ui,sans-serif;font-weight:700;font-size:20px;color:#fff;text-decoration:none}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav.main a{color:#cfe3ef;text-decoration:none;padding:10px 14px;border-radius:9px;font-weight:600;font-size:15px}
+nav.main a[aria-current=page]{background:#ffffff1f;color:#fff}
+nav.main a:hover{color:#fff}
+.who{display:flex;align-items:center;gap:10px;font-size:14px}
+.who .btn{background:transparent;color:#fff;border-color:#ffffff40;min-height:38px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--lake2);white-space:nowrap}
+.who .pill{background:var(--coral);color:#fff}
+main{max-width:1240px;margin:auto;padding:clamp(22px,3vw,40px) max(3vw,16px) 64px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi b{display:block;font-family:Outfit,Inter,system-ui,sans-serif;font-size:clamp(26px,3vw,34px);line-height:1.1;margin-top:4px;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--lake2)}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;color:var(--mute)}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.count{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/9;background:var(--soft);position:relative}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.thumb .pill{position:absolute;top:10px;left:10px}
+.cb{padding:14px 16px 16px;display:grid;gap:4px;flex:1}
+.price{font-family:Outfit,Inter,system-ui,sans-serif;font-size:24px;font-weight:700;white-space:nowrap}
+.meta{color:var(--mute);font-size:14px}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.st-Disponible{background:light-dark(#e3f4ea,#173a2a);color:var(--ok)}
+.st-Sous{background:light-dark(#fdf0d8,#3b2f12);color:var(--warn)}
+.st-Vendue{background:light-dark(#fbe4e1,#3d1c19);color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.empty{padding:40px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0b1a24a6}
+dialog form{padding:24px;display:grid;gap:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.pw{display:flex;gap:6px}.pw .btn{flex:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#13212c;color:#fff;padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px #0005;z-index:20;max-width:92vw}
+#toast button{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:600}
+footer{max-width:1240px;margin:auto;padding:0 max(3vw,16px) 40px;color:var(--mute);font-size:13px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0f3b5722}}
+@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}.two{grid-template-columns:1fr}}
+@media(max-width:760px){#login{grid-template-columns:1fr}.scene svg{max-height:30vh}}
+@media(max-width:600px){.topin{gap:8px}nav.main{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto}nav.main a{flex:none;padding:8px 12px}.who{margin-left:auto}#whoName{display:none}.fgrid{grid-template-columns:1fr}.bar{grid-template-columns:6em minmax(0,1fr) 5.5em}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section id="login">
+  <div class="scene">
+    <div>
+      <h1>Habitat Québec</h1>
+      <p>Gestion des inscriptions, des clients et des agents d'une agence immobilière, avec un accès adapté à chaque rôle.</p>
+    </div>
+    <svg viewBox="0 0 600 300" role="img" aria-label="Rue résidentielle illustrée">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c5578"/><stop offset="1" stop-color="#0f3b57"/></linearGradient>
+        <g id="hz"><rect x="0" y="40" width="110" height="90" fill="#f4f1ec"/><rect x="0" y="40" width="20" height="90" fill="#d9d3c9"/><path d="M-12 46 55 0 122 46z" fill="#e8553d"/><path d="M55 0 122 46h-14L55 9z" fill="#ff8a73"/><rect x="18" y="62" width="26" height="24" fill="#8fd3ff"/><rect x="66" y="62" width="26" height="24" fill="#8fd3ff"/><rect x="44" y="94" width="22" height="36" fill="#0f3b57"/></g>
+      </defs>
+      <rect width="600" height="300" fill="url(#sky)"/>
+      <circle cx="500" cy="70" r="34" fill="#ffd9a8" opacity=".9"/>
+      <path d="M0 210 120 150 230 200 340 140 470 195 600 150V300H0z" fill="#174a6a"/>
+      <use href="#hz" x="40" y="120"/>
+      <g transform="translate(190 70)"><rect width="120" height="180" fill="#dfe7ec"/><rect width="18" height="180" fill="#b9c8d2"/><g fill="#8fd3ff"><rect x="30" y="18" width="22" height="20"/><rect x="72" y="18" width="22" height="20"/><rect x="30" y="56" width="22" height="20"/><rect x="72" y="56" width="22" height="20"/><rect x="30" y="94" width="22" height="20"/><rect x="72" y="94" width="22" height="20"/></g><rect x="48" y="140" width="26" height="40" fill="#0f3b57"/></g>
+      <use href="#hz" x="340" y="120" transform="translate(680 0) scale(-1 1)" />
+      <use href="#hz" x="460" y="120"/>
+      <rect y="250" width="600" height="50" fill="#0b2c42"/>
+      <g fill="#ffd9a8"><rect x="30" y="272" width="40" height="4"/><rect x="130" y="272" width="40" height="4"/><rect x="230" y="272" width="40" height="4"/><rect x="330" y="272" width="40" height="4"/><rect x="430" y="272" width="40" height="4"/><rect x="530" y="272" width="40" height="4"/></g>
+    </svg>
+    <p class="demo" style="color:#9fc4da">Projet étudiant – agence et données fictives.</p>
+  </div>
+  <div class="loginbox">
+    <form id="fLogin" novalidate>
+      <div><h2>Connexion</h2><p class="demo" style="margin:6px 0 0">Choisissez votre statut puis entrez vos identifiants.</p></div>
+      <div class="roles" role="group" aria-label="Statut">
+        <button type="button" data-role="agent" aria-pressed="true">Agent</button>
+        <button type="button" data-role="client" aria-pressed="false">Client</button>
+        <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+      </div>
+      <label class="f">Numéro d'identification<input id="lNum" autocomplete="username" required></label>
+      <label class="f">Mot de passe<span class="pw"><input id="lPwd" type="password" autocomplete="current-password" required><button type="button" class="btn sm" data-toggle="lPwd">Afficher</button></span></label>
+      <div class="err" id="lErr" role="alert"></div>
+      <button class="btn pri" type="submit">Se connecter</button>
+      <div><p class="demo" style="margin:0 0 8px">Comptes de démonstration (cliquer pour remplir) :</p><div class="acc" id="demoAcc"></div></div>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header class="top"><div class="topin">
+    <a class="brand" href="#tableau"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 12 13 3l11 9v11H2z" fill="#e8553d"/><rect x="10" y="15" width="6" height="8" fill="#0f3b57"/></svg>Habitat Québec</a>
+    <nav class="main" id="nav"></nav>
+    <div class="who"><span id="whoName"></span><span class="pill" id="whoRole"></span><button class="btn sm" id="btnOut">Déconnexion</button></div>
+  </div></header>
+  <main id="view"></main>
+  <footer><span>Projet étudiant – Techniques de l'informatique. Agence et données fictives ; les modifications restent dans votre navigateur.</span><button class="btn sm" id="btnReset">Réinitialiser les données de démo</button></footer>
+</div>
+
+<dialog id="dlg"><form id="dForm" method="dialog" novalidate></form></dialog>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n).toLocaleString('fr-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0});
+const PROVINCES=['Québec','Ontario','Colombie-Britannique','Alberta','Manitoba','Saskatchewan','Nouveau-Brunswick','Nouvelle-Écosse','Île-du-Prince-Édouard','Terre-Neuve-et-Labrador'];
+const MODELES=['Unifamiliale','Jumelée','En rangée','Écologique','Condominium'];
+const TYPES=['À vendre','À louer'];
+const STATUTS=['Disponible','Sous offre','Vendue'];
+const KEY='hq-demo-v1';
+
+const SEED={
+ admins:[{numero:'ADM01',nom:'Administration',mdp:'admin123'}],
+ agents:[
+  {numero:'AG01',nom:'Sophie Tremblay',mdp:'agent123',pct:3.5},
+  {numero:'AG02',nom:'Marc Gagnon',mdp:'agent123',pct:4},
+  {numero:'AG03',nom:'Nadia Bouchard',mdp:'agent123',pct:3}],
+ clients:[
+  {numero:'C001',nom:'Julie Roy',email:'julie.roy@exemple.ca',tel:'514-555-0142',mdp:'client123',agent:'AG01'},
+  {numero:'C002',nom:'Karim Benali',email:'k.benali@exemple.ca',tel:'438-555-0197',mdp:'client123',agent:'AG01'},
+  {numero:'C003',nom:'Émilie Côté',email:'emilie.cote@exemple.ca',tel:'418-555-0110',mdp:'client123',agent:'AG02'},
+  {numero:'C004',nom:'Lucas Pelletier',email:'lucas.p@exemple.ca',tel:'819-555-0163',mdp:'client123',agent:'AG02'},
+  {numero:'C005',nom:'Awa Diallo',email:'awa.diallo@exemple.ca',tel:'450-555-0128',mdp:'client123',agent:'AG03'},
+  {numero:'C006',nom:'Olivier Lavoie',email:'o.lavoie@exemple.ca',tel:'514-555-0171',mdp:'client123',agent:''}],
+ maisons:[
+  {numero:'M001',type:'À vendre',modele:'Unifamiliale',province:'Québec',ville:'Laval',prix:589000,statut:'Disponible',client:'C001'},
+  {numero:'M002',type:'À vendre',modele:'Condominium',province:'Québec',ville:'Montréal',prix:449000,statut:'Sous offre',client:'C002'},
+  {numero:'M003',type:'À louer',modele:'En rangée',province:'Québec',ville:'Longueuil',prix:2150,statut:'Disponible',client:'C001'},
+  {numero:'M004',type:'À vendre',modele:'Jumelée',province:'Québec',ville:'Québec',prix:415000,statut:'Disponible',client:'C003'},
+  {numero:'M005',type:'À vendre',modele:'Écologique',province:'Québec',ville:'Sherbrooke',prix:525000,statut:'Vendue',client:'C004'},
+  {numero:'M006',type:'À vendre',modele:'Unifamiliale',province:'Québec',ville:'Gatineau',prix:498000,statut:'Disponible',client:'C005'},
+  {numero:'M007',type:'À louer',modele:'Condominium',province:'Ontario',ville:'Ottawa',prix:2450,statut:'Disponible',client:''},
+  {numero:'M008',type:'À vendre',modele:'En rangée',province:'Québec',ville:'Trois-Rivières',prix:329000,statut:'Disponible',client:'C006'},
+  {numero:'M009',type:'À vendre',modele:'Condominium',province:'Québec',ville:'Montréal',prix:675000,statut:'Disponible',client:'C003'},
+  {numero:'M010',type:'À vendre',modele:'Unifamiliale',province:'Ontario',ville:'Toronto',prix:1150000,statut:'Sous offre',client:''}]
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let db=clone(SEED);
+try{const s=localStorage.getItem(KEY);if(s)db=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+
+let user=null,role='agent';
+try{const u=JSON.parse(sessionStorage.getItem(KEY+'-u')||'null');if(u)user=u}catch(e){}
+
+/* ---------- connexion ---------- */
+const DEMO=[['agent','AG01','agent123','Agent · AG01'],['client','C001','client123','Client · C001'],['admin','ADM01','admin123','Admin · ADM01']];
+$('#demoAcc').innerHTML=DEMO.map((d,i)=>`<button type="button" data-i="${i}">${esc(d[3])}</button>`).join('');
+$('#demoAcc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=DEMO[b.dataset.i];setRole(d[0]);$('#lNum').value=d[1];$('#lPwd').value=d[2];$('#lErr').textContent=''};
+const setRole=r=>{role=r;document.querySelectorAll('.roles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===r))};
+document.querySelector('.roles').onclick=e=>{const b=e.target.closest('button');if(b)setRole(b.dataset.role)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-toggle]');if(!t)return;const i=document.getElementById(t.dataset.toggle);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Afficher':'Masquer'});
+$('#fLogin').onsubmit=e=>{
+ e.preventDefault();const num=$('#lNum').value.trim().toUpperCase(),pwd=$('#lPwd').value;
+ if(!num)return $('#lErr').textContent="Veuillez entrer votre numéro d'identification.";
+ if(!pwd)return $('#lErr').textContent='Veuillez entrer votre mot de passe.';
+ const list={agent:db.agents,client:db.clients,admin:db.admins}[role];
+ const u=list.find(x=>x.numero.toUpperCase()===num&&x.mdp===pwd);
+ if(!u)return $('#lErr').textContent='Identifiants incorrects pour le statut choisi.';
+ user={role,numero:u.numero};try{sessionStorage.setItem(KEY+'-u',JSON.stringify(user))}catch(e){}
+ $('#fLogin').reset();$('#lErr').textContent='';boot();
+};
+$('#btnOut').onclick=()=>{user=null;try{sessionStorage.removeItem(KEY+'-u')}catch(e){};location.hash='';$('#app').classList.add('hidden');$('#login').classList.remove('hidden')};
+$('#btnReset').onclick=()=>confirmBox('Réinitialiser la démo ?','Toutes vos modifications seront remplacées par les données de départ.','Réinitialiser',()=>{db=clone(SEED);save();toast('Données de démonstration restaurées.');render()});
+
+/* ---------- utilitaires ---------- */
+const me=()=>user.role==='agent'?db.agents.find(a=>a.numero===user.numero):user.role==='client'?db.clients.find(c=>c.numero===user.numero):db.admins.find(a=>a.numero===user.numero);
+const agentName=n=>{const a=db.agents.find(x=>x.numero===n);return a?a.nom:'—'};
+const clientName=n=>{const c=db.clients.find(x=>x.numero===n);return c?c.nom:'—'};
+const myClients=()=>user.role==='agent'?db.clients.filter(c=>c.agent===user.numero):db.clients;
+const canEditHouses=()=>user.role!=='client';
+const prixTxt=m=>m.type==='À louer'?money(m.prix)+' / mois':money(m.prix);
+let toastT,undoFn=null;
+function toast(msg,undo){const t=$('#toast');undoFn=undo||null;t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button id="tUndo">Annuler</button>':''}`;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),undo?6000:3000);if(undo)$('#tUndo').onclick=()=>{undoFn();t.classList.add('hidden')}}
+function snapshotUndo(msg){const snap=clone(db);return()=>{db=snap;save();render();toast('Action annulée.')}}
+function confirmBox(title,text,ok,fn){const f=$('#dForm');f.innerHTML=`<h2>${esc(title)}</h2><p style="margin:0;color:var(--mute)">${esc(text)}</p><div class="dfoot"><button class="btn" value="cancel">Annuler</button><button class="btn pri" value="ok" id="cOk">${esc(ok)}</button></div>`;f.onsubmit=null;$('#cOk').onclick=e=>{e.preventDefault();$('#dlg').close();fn()};$('#dlg').showModal()}
+
+function houseSVG(m){
+ const roof={'Unifamiliale':'#e8553d','Jumelée':'#0f3b57','En rangée':'#7a4b9c','Écologique':'#2f8f5b','Condominium':'#0f3b57'}[m.modele]||'#e8553d';
+ const sky='<rect width="320" height="180" fill="#cfe6f3"/><circle cx="270" cy="40" r="18" fill="#ffd9a8"/><rect y="150" width="320" height="30" fill="#9fb7c4"/>';
+ if(m.modele==='Condominium')return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky}<rect x="110" y="30" width="100" height="125" fill="#f4f1ec"/><rect x="110" y="30" width="16" height="125" fill="#d9d3c9"/><rect x="104" y="24" width="112" height="10" fill="${roof}"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${136+c*24}" y="${44+r*24}" width="14" height="14" fill="#8fd3ff"/>`).join('')).join('')}<rect x="150" y="130" width="20" height="25" fill="${roof}"/></svg>`;
+ const one=(x,w)=>`<rect x="${x}" y="80" width="${w}" height="75" fill="#f4f1ec"/><rect x="${x}" y="80" width="14" height="75" fill="#d9d3c9"/><path d="M${x-10} 86 ${x+w/2} 42 ${x+w+10} 86z" fill="${roof}"/><rect x="${x+w*0.18}" y="98" width="${w*0.22}" height="20" fill="#8fd3ff"/><rect x="${x+w*0.6}" y="98" width="${w*0.22}" height="20" fill="#8fd3ff"/><rect x="${x+w*0.42}" y="125" width="${w*0.16}" height="30" fill="#0f3b57"/>`;
+ const leaf=m.modele==='Écologique'?'<rect x="125" y="62" width="70" height="6" fill="#1d3b4f" transform="rotate(-21 160 64)"/><circle cx="60" cy="125" r="22" fill="#2f8f5b"/><rect x="57" y="135" width="6" height="20" fill="#6b4a2f"/>':'';
+ const body=m.modele==='Jumelée'?one(80,80)+one(160,80):m.modele==='En rangée'?one(45,76)+one(122,76)+one(199,76):one(110,100);
+ return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky}${body}${leaf}</svg>`;
+}
+
+/* ---------- vues ---------- */
+const ROUTES={
+ tableau:{label:'Tableau de bord',roles:['admin','agent','client']},
+ maisons:{label:'Maisons',roles:['admin','agent','client']},
+ clients:{label:'Clients',roles:['admin','agent']},
+ agents:{label:'Agents',roles:['admin','agent','client']},
+ profil:{label:'Mon profil',roles:['agent','client']}
+};
+const F={q:'',type:'',modele:'',statut:'',tri:'recent'},CF={q:''};
+
+function boot(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');const m=me();if(!m){$('#btnOut').click();return}
+ $('#whoName').textContent=m.nom;$('#whoRole').textContent={admin:'Administrateur',agent:'Agent',client:'Client'}[user.role];render()}
+function render(){
+ if(!user)return;
+ let r=location.hash.slice(1);if(!ROUTES[r]||!ROUTES[r].roles.includes(user.role))r='tableau';
+ $('#nav').innerHTML=Object.entries(ROUTES).filter(([k,v])=>v.roles.includes(user.role)).map(([k,v])=>`<a href="#${k}" ${k===r?'aria-current="page"':''}>${v.label}</a>`).join('');
+ ({tableau:vTableau,maisons:vMaisons,clients:vClients,agents:vAgents,profil:vProfil})[r]();
+}
+window.addEventListener('hashchange',render);
+
+function vTableau(){
+ const isA=user.role==='agent',isC=user.role==='client';
+ const cl=myClients(),cn=new Set(cl.map(c=>c.numero));
+ const hs=isC?db.maisons.filter(m=>m.client===user.numero):isA?db.maisons.filter(m=>cn.has(m.client)):db.maisons;
+ const dispo=db.maisons.filter(m=>m.statut==='Disponible');
+ const vente=hs.filter(m=>m.type==='À vendre'&&m.statut!=='Vendue');
+ const val=vente.reduce((s,m)=>s+m.prix,0);
+ let k;
+ if(isC){const ag=me().agent;k=[['Mes propriétés',hs.length],['Maisons disponibles',dispo.length],['Mon agent',ag?agentName(ag):'Non assigné']]}
+ else if(isA){const pct=me().pct;k=[['Mes clients',cl.length],['Inscriptions de mes clients',hs.length],['Valeur à vendre',money(val)],[`Commission potentielle (${pct.toLocaleString('fr-CA')} %)`,money(val*pct/100)]]}
+ else k=[['Maisons inscrites',db.maisons.length],['Disponibles',dispo.length],['Clients',db.clients.length],['Valeur à vendre',money(val)]];
+ const byCity={};db.maisons.filter(m=>m.type==='À vendre').forEach(m=>{byCity[m.ville]=(byCity[m.ville]||0)+m.prix});
+ const cities=Object.entries(byCity).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=cities[0]?cities[0][1]:1;
+ const byStat=STATUTS.map(s=>[s,db.maisons.filter(m=>m.statut===s).length]);
+ const recent=(isC?hs:hs).slice(-4).reverse();
+ $('#view').innerHTML=`<div class="head"><div><h1>Bonjour, ${esc(me().nom.split(' ')[0])}</h1><p>${isC?'Suivez vos propriétés et parcourez les maisons disponibles.':isA?'Voici l\'activité de votre portefeuille.':'Vue d\'ensemble de l\'agence.'}</p></div><a class="btn pri" href="#maisons" style="display:inline-grid;place-items:center;text-decoration:none">Voir les maisons</a></div>
+ <div class="kpis">${k.map(([l,v])=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ <div class="two"><div class="panel"><h3>Valeur des maisons à vendre par ville</h3><div class="bars">${cities.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><em>${money(v)}</em></div>`).join('')}</div></div>
+ <div class="panel"><h3>${isC?'Mes propriétés':isA?'Dernières inscriptions de mes clients':'État de l\'inventaire'}</h3>${isC||isA?(recent.length?`<table style="margin-top:12px;border:0"><tbody>${recent.map(m=>`<tr><td>${esc(m.numero)} · ${esc(m.ville)}<br><span class="meta">${esc(m.modele)}</span></td><td class="n">${prixTxt(m)}<br><span class="pill st-${esc(m.statut)}">${esc(m.statut)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="meta">Aucune propriété pour le moment.</p>'):`<div class="bars">${byStat.map(([s,n])=>`<div class="bar"><span>${s}</span><i style="width:${(n/db.maisons.length*100||0).toFixed(1)}%;background:var(--coral)"></i><em>${n} maison${n>1?'s':''}</em></div>`).join('')}</div>`}</div></div>`;
+}
+
+function vMaisons(){
+ const ed=canEditHouses(),isC=user.role==='client';
+ $('#view').innerHTML=`<div class="head"><div><h1>Maisons</h1><p>${isC?'Catalogue des propriétés de l\'agence.':'Recherche et gestion des inscriptions.'}</p></div>${ed?'<button class="btn pri" id="addM">Ajouter une maison</button>':''}</div>
+ <div class="filters"><input id="fq" placeholder="Rechercher : ville, numéro, province…" value="${esc(F.q)}" aria-label="Recherche">
+ <select id="ftype" aria-label="Type"><option value="">Tous les types</option>${TYPES.map(t=>`<option ${F.type===t?'selected':''}>${t}</option>`).join('')}</select>
+ <select id="fmod" aria-label="Modèle"><option value="">Tous les modèles</option>${MODELES.map(t=>`<option ${F.modele===t?'selected':''}>${t}</option>`).join('')}</select>
+ <select id="fst" aria-label="Statut"><option value="">Tous les statuts</option>${STATUTS.map(t=>`<option ${F.statut===t?'selected':''}>${t}</option>`).join('')}</select>
+ <select id="ftri" aria-label="Tri"><option value="recent">Plus récentes</option><option value="asc" ${F.tri==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${F.tri==='desc'?'selected':''}>Prix décroissant</option></select></div>
+ <p class="count" id="mCount"></p><div id="mList"></div>`;
+ const draw=()=>{
+  const q=F.q.toLowerCase();
+  let l=db.maisons.filter(m=>(!F.type||m.type===F.type)&&(!F.modele||m.modele===F.modele)&&(!F.statut||m.statut===F.statut)&&(!q||[m.numero,m.ville,m.province,m.modele].join(' ').toLowerCase().includes(q)));
+  if(F.tri==='asc')l.sort((a,b)=>a.prix-b.prix);else if(F.tri==='desc')l.sort((a,b)=>b.prix-a.prix);else l=l.slice().reverse();
+  $('#mCount').textContent=`${l.length} maison${l.length>1?'s':''} sur ${db.maisons.length}`;
+  $('#mList').innerHTML=l.length?`<div class="grid">${l.map(m=>`<article class="card"><div class="thumb">${houseSVG(m)}<span class="pill st-${esc(m.statut)}">${esc(m.statut)}</span></div><div class="cb"><div class="price">${prixTxt(m)}</div><div><b>${esc(m.modele)}</b> · ${esc(m.type)}</div><div class="meta">${esc(m.ville)}, ${esc(m.province)} · n° ${esc(m.numero)}</div>${isC?'':`<div class="meta">Propriétaire : ${m.client?esc(clientName(m.client))+' ('+esc(m.client)+')':'aucun'}</div>`}${ed?`<div class="acts"><button class="btn sm" data-edit="${esc(m.numero)}">Modifier</button><button class="btn sm danger" data-del="${esc(m.numero)}">Supprimer</button></div>`:''}</div></article>`).join('')}</div>`:'<div class="empty">Aucune maison ne correspond à ces critères.</div>';
+ };
+ draw();
+ $('#fq').oninput=e=>{F.q=e.target.value;draw()};
+ [['#ftype','type'],['#fmod','modele'],['#fst','statut'],['#ftri','tri']].forEach(([s,k])=>$(s).onchange=e=>{F[k]=e.target.value;draw()});
+ if(ed){$('#addM').onclick=()=>formMaison();
+  $('#mList').onclick=e=>{const a=e.target.closest('[data-edit]'),d=e.target.closest('[data-del]');
+   if(a)formMaison(db.maisons.find(m=>m.numero===a.dataset.edit));
+   if(d)confirmBox('Supprimer cette maison ?',`La maison ${d.dataset.del} sera retirée de l'inventaire.`,'Supprimer',()=>{const u=snapshotUndo();db.maisons=db.maisons.filter(m=>m.numero!==d.dataset.del);save();render();toast('Maison supprimée.',u)})}}
+}
+
+function openForm(title,fields,onSave){
+ const f=$('#dForm');
+ f.innerHTML=`<h2>${esc(title)}</h2><div class="fgrid">${fields.map(x=>`<label class="f" style="${x.full?'grid-column:1/-1':''}">${esc(x.label)}${x.hint?` <small>${esc(x.hint)}</small>`:''}${x.opts?`<select id="x_${x.k}" ${x.dis?'disabled':''}>${x.opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(x.v??'')===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:x.pw?`<span class="pw"><input id="x_${x.k}" type="password" value="${esc(x.v)}"><button type="button" class="btn sm" data-toggle="x_${x.k}">Afficher</button></span>`:`<input id="x_${x.k}" type="${x.t||'text'}" ${x.step?`step="${x.step}"`:''} value="${esc(x.v)}" ${x.dis?'disabled':''} ${x.t==='number'?'inputmode="decimal"':''}>`}</label>`).join('')}</div><div class="err" id="fErr" role="alert"></div><div class="dfoot"><button class="btn" value="cancel" formnovalidate>Annuler</button><button class="btn pri" id="fSave">Enregistrer</button></div>`;
+ $('#fSave').onclick=e=>{e.preventDefault();const v={};fields.forEach(x=>v[x.k]=document.getElementById('x_'+x.k).value.trim());const err=onSave(v);if(err){$('#fErr').textContent=err}else $('#dlg').close()};
+ $('#dlg').showModal();
+}
+
+function formMaison(m){
+ const nw=!m;m=m||{numero:nextId(db.maisons,'M',3),type:'À vendre',modele:'Unifamiliale',province:'Québec',ville:'',prix:'',statut:'Disponible',client:''};
+ const cls=[['','Aucun propriétaire'],...db.clients.map(c=>[c.numero,`${c.nom} (${c.numero})`])];
+ openForm(nw?'Nouvelle maison':'Modifier la maison '+m.numero,[
+  {k:'numero',label:'Numéro',v:m.numero,dis:!nw},{k:'type',label:'Type',v:m.type,opts:TYPES},
+  {k:'modele',label:'Modèle',v:m.modele,opts:MODELES},{k:'statut',label:'Statut',v:m.statut,opts:STATUTS},
+  {k:'ville',label:'Ville',v:m.ville},{k:'province',label:'Province',v:m.province,opts:PROVINCES},
+  {k:'prix',label:'Prix ($)',hint:'mensuel si à louer',v:m.prix,t:'number',step:'1'},{k:'client',label:'Propriétaire',v:m.client,opts:cls}],
+ v=>{
+  if(nw){v.numero=v.numero.toUpperCase();if(!/^[A-Z0-9-]{2,10}$/.test(v.numero))return'Numéro invalide (2 à 10 lettres ou chiffres).';if(db.maisons.some(x=>x.numero===v.numero))return'Ce numéro de maison existe déjà.'}else v.numero=m.numero;
+  if(!v.ville)return'La ville est obligatoire.';
+  const p=Number(v.prix.replace(',','.'));if(!(p>0))return'Le prix doit être un nombre supérieur à 0.';
+  const rec={...v,prix:Math.round(p)};
+  if(nw)db.maisons.push(rec);else Object.assign(db.maisons.find(x=>x.numero===m.numero),rec);
+  save();render();toast(nw?'Maison ajoutée.':'Maison mise à jour.');
+ });
+}
+
+function nextId(list,p,w){let n=list.length+1,id;do{id=p+String(n).padStart(w,'0');n++}while(list.some(x=>x.numero===id));return id}
+
+function vClients(){
+ const isAd=user.role==='admin';
+ $('#view').innerHTML=`<div class="head"><div><h1>${isAd?'Clients':'Mes clients'}</h1><p>${isAd?'Tous les clients de l\'agence.':'Les clients qui vous sont assignés.'}</p></div><button class="btn pri" id="addC">Ajouter un client</button></div>
+ <div class="filters" style="grid-template-columns:minmax(0,1fr)"><input id="cq" placeholder="Rechercher par nom, numéro, courriel ou téléphone" value="${esc(CF.q)}" aria-label="Recherche"></div><p class="count" id="cCount"></p><div id="cList"></div>`;
+ const draw=()=>{const q=CF.q.toLowerCase();const l=myClients().filter(c=>!q||[c.numero,c.nom,c.email,c.tel].join(' ').toLowerCase().includes(q));
+  $('#cCount').textContent=`${l.length} client${l.length>1?'s':''}`;
+  $('#cList').innerHTML=l.length?`<table class="stack"><thead><tr><th>Numéro</th><th>Nom</th><th>Courriel</th><th>Téléphone</th>${isAd?'<th>Agent</th>':''}<th class="n">Maisons</th><th class="n">Actions</th></tr></thead><tbody>${l.map(c=>`<tr><td>${esc(c.numero)}</td><td><b>${esc(c.nom)}</b></td><td>${esc(c.email)}</td><td style="white-space:nowrap">${esc(c.tel)}</td>${isAd?`<td>${c.agent?esc(agentName(c.agent)):'<span class="meta">Non assigné</span>'}</td>`:''}<td class="n">${db.maisons.filter(m=>m.client===c.numero).length}</td><td class="n"><button class="btn sm" data-edit="${esc(c.numero)}">Modifier</button> <button class="btn sm danger" data-del="${esc(c.numero)}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun client trouvé.</div>'};
+ draw();$('#cq').oninput=e=>{CF.q=e.target.value;draw()};
+ $('#addC').onclick=()=>formClient();
+ $('#cList').onclick=e=>{const a=e.target.closest('[data-edit]'),d=e.target.closest('[data-del]');
+  if(a)formClient(db.clients.find(c=>c.numero===a.dataset.edit));
+  if(d){const n=db.maisons.filter(m=>m.client===d.dataset.del).length;confirmBox('Supprimer ce client ?',n?`Ses ${n} maison(s) resteront dans l'inventaire, sans propriétaire.`:'Ce client sera supprimé définitivement.','Supprimer',()=>{const u=snapshotUndo();db.clients=db.clients.filter(c=>c.numero!==d.dataset.del);db.maisons.forEach(m=>{if(m.client===d.dataset.del)m.client=''});save();render();toast('Client supprimé.',u)})}};
+}
+
+function formClient(c){
+ const nw=!c,isAd=user.role==='admin';c=c||{numero:nextId(db.clients,'C',3),nom:'',email:'',tel:'',mdp:'',agent:isAd?'':user.numero};
+ const f=[{k:'numero',label:'Numéro',v:c.numero,dis:!nw},{k:'nom',label:'Nom complet',v:c.nom},{k:'email',label:'Courriel',v:c.email,t:'email'},{k:'tel',label:'Téléphone',v:c.tel,t:'tel'},{k:'mdp',label:'Mot de passe',hint:'4 caractères min.',v:c.mdp,pw:true}];
+ if(isAd)f.push({k:'agent',label:'Agent',v:c.agent,opts:[['','Non assigné'],...db.agents.map(a=>[a.numero,`${a.nom} (${a.numero})`])]});
+ openForm(nw?'Nouveau client':'Modifier '+c.nom,f,v=>{
+  if(nw){v.numero=v.numero.toUpperCase();if(!/^[A-Z0-9-]{2,10}$/.test(v.numero))return'Numéro invalide.';if(db.clients.some(x=>x.numero===v.numero))return'Ce numéro de client existe déjà.'}else v.numero=c.numero;
+  if(v.nom.length<2)return'Le nom est obligatoire.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email))return'Adresse courriel invalide.';
+  if(v.tel.replace(/\D/g,'').length!==10)return'Le téléphone doit contenir 10 chiffres.';
+  if(v.mdp.length<4)return'Le mot de passe doit contenir au moins 4 caractères.';
+  if(!isAd)v.agent=user.numero;
+  if(nw)db.clients.push(v);else Object.assign(db.clients.find(x=>x.numero===c.numero),v);
+  save();render();toast(nw?'Client ajouté.':'Client mis à jour.');
+ });
+}
+
+function vAgents(){
+ const isAd=user.role==='admin';
+ $('#view').innerHTML=`<div class="head"><div><h1>${isAd?'Agents':'Nos agents'}</h1><p>${isAd?'Gestion de l\'équipe et des commissions.':'L\'équipe de courtage de l\'agence.'}</p></div>${isAd?'<button class="btn pri" id="addA">Ajouter un agent</button>':''}</div>
+ <table class="stack"><thead><tr><th>Numéro</th><th>Nom</th>${isAd?'<th class="n">Commission</th>':''}<th class="n">Clients</th>${isAd?'<th class="n">Actions</th>':''}</tr></thead><tbody>${db.agents.map(a=>`<tr><td>${esc(a.numero)}</td><td><b>${esc(a.nom)}</b>${a.numero===user.numero?' <span class="pill">vous</span>':''}</td>${isAd?`<td class="n">${esc(Number(a.pct).toLocaleString('fr-CA'))} %</td>`:''}<td class="n">${db.clients.filter(c=>c.agent===a.numero).length}</td>${isAd?`<td class="n"><button class="btn sm" data-edit="${esc(a.numero)}">Modifier</button> <button class="btn sm danger" data-del="${esc(a.numero)}">Supprimer</button></td>`:''}</tr>`).join('')}</tbody></table>`;
+ if(!isAd)return;
+ $('#addA').onclick=()=>formAgent();
+ $('#view').querySelector('tbody').onclick=e=>{const a=e.target.closest('[data-edit]'),d=e.target.closest('[data-del]');
+  if(a)formAgent(db.agents.find(x=>x.numero===a.dataset.edit));
+  if(d){const n=db.clients.filter(c=>c.agent===d.dataset.del).length;confirmBox('Supprimer cet agent ?',n?`Ses ${n} client(s) deviendront non assignés.`:'Cet agent sera supprimé.','Supprimer',()=>{const u=snapshotUndo();db.agents=db.agents.filter(x=>x.numero!==d.dataset.del);db.clients.forEach(c=>{if(c.agent===d.dataset.del)c.agent=''});save();render();toast('Agent supprimé.',u)})}};
+}
+
+function formAgent(a,self){
+ const nw=!a;a=a||{numero:nextId(db.agents,'AG',2),nom:'',mdp:'',pct:3};
+ const f=[{k:'numero',label:'Numéro',v:a.numero,dis:!nw},{k:'nom',label:'Nom complet',v:a.nom},{k:'mdp',label:'Mot de passe',hint:'4 caractères min.',v:a.mdp,pw:true}];
+ if(!self)f.push({k:'pct',label:'Commission (%)',v:a.pct,t:'number',step:'0.1'});
+ openForm(self?'Modifier mon profil':nw?'Nouvel agent':'Modifier '+a.nom,f,v=>{
+  if(nw){v.numero=v.numero.toUpperCase();if(!/^[A-Z0-9-]{2,10}$/.test(v.numero))return'Numéro invalide.';if(db.agents.some(x=>x.numero===v.numero))return'Ce numéro d\'agent existe déjà.'}else v.numero=a.numero;
+  if(v.nom.length<2)return'Le nom est obligatoire.';if(v.mdp.length<4)return'Le mot de passe doit contenir au moins 4 caractères.';
+  if(self)v.pct=a.pct;else{const p=Number(String(v.pct).replace(',','.'));if(!(p>=0&&p<=15))return'La commission doit être entre 0 et 15 %.';v.pct=p}
+  if(nw)db.agents.push(v);else Object.assign(db.agents.find(x=>x.numero===a.numero),v);
+  save();if(self)$('#whoName').textContent=v.nom;render();toast(self?'Profil mis à jour.':nw?'Agent ajouté.':'Agent mis à jour.');
+ });
+}
+
+function vProfil(){
+ const m=me(),isA=user.role==='agent';
+ const rows=isA?[['Numéro',m.numero],['Nom',m.nom],['Commission',Number(m.pct).toLocaleString('fr-CA')+' %'],['Clients assignés',myClients().length]]:[['Numéro',m.numero],['Nom',m.nom],['Courriel',m.email],['Téléphone',m.tel],['Agent',m.agent?agentName(m.agent):'Non assigné']];
+ $('#view').innerHTML=`<div class="head"><div><h1>Mon profil</h1><p>Vos informations de compte.</p></div><button class="btn pri" id="edP">Modifier</button></div><div class="panel" style="max-width:640px"><table style="border:0"><tbody>${rows.map(([k,v])=>`<tr><th style="width:40%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
+ $('#edP').onclick=()=>{if(isA)formAgent(m,true);else formSelfClient(m)};
+}
+function formSelfClient(c){
+ openForm('Modifier mon profil',[{k:'nom',label:'Nom complet',v:c.nom},{k:'email',label:'Courriel',v:c.email,t:'email'},{k:'tel',label:'Téléphone',v:c.tel,t:'tel'},{k:'mdp',label:'Mot de passe',v:c.mdp,pw:true}],v=>{
+  if(v.nom.length<2)return'Le nom est obligatoire.';if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email))return'Adresse courriel invalide.';
+  if(v.tel.replace(/\D/g,'').length!==10)return'Le téléphone doit contenir 10 chiffres.';if(v.mdp.length<4)return'Le mot de passe doit contenir au moins 4 caractères.';
+  Object.assign(c,v);save();$('#whoName').textContent=v.nom;render();toast('Profil mis à jour.')});
+}
+
+if(user&&me())boot();
+}
+</script>
+</body>
+</html>
